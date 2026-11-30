@@ -14,6 +14,10 @@ permissions:
 
 jobs:
   goreleaser:
+    # Hosted Actions does not run on this account; `make release-local` builds
+    # the same draft. Set the repository variable HOSTED_ACTIONS to "enabled"
+    # to let this job run instead.
+    if: vars.HOSTED_ACTIONS == 'enabled'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
