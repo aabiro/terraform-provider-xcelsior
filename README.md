@@ -128,15 +128,13 @@ named `terraform-provider-xcelsior`.
 draft. The Terraform Registry ignores drafts. No registry version exists until
 that draft is published, and a published version cannot be replaced.
 
-Two paths build the same draft. Use one per version, never both:
-
-- **Actions:** pushing a `v*` tag starts `.github/workflows/release.yml`, which
-  runs while the repository variable `HOSTED_ACTIONS` is `enabled` (it is,
-  since 2026-12-01). It needs the Actions secrets `GPG_PRIVATE_KEY` and
-  `PASSPHRASE`; without them it stops at its first step and says so.
-- **Local:** `make release-local` builds the draft on the maintainer's machine
-  with the local gpg key and your `gh` token. Use it when the secrets are not
-  set, or unset `HOSTED_ACTIONS` to make it the only path.
+Releases are built locally with `make release-local`, so the private key
+stays on the maintainer's machine (and its Vaultwarden backup), the same way
+the other Xcelsior releases are signed. `.github/workflows/release.yml` builds
+the same draft on Actions, but only when the repository variable
+`RELEASE_FROM_ACTIONS` is `enabled` (it is unset) and the Actions secrets
+`GPG_PRIVATE_KEY` and `PASSPHRASE` exist. Pushing a `v*` tag therefore starts
+no release job. Use one path per version, never both.
 
 Before the first tag:
 
@@ -167,13 +165,10 @@ Before the first tag:
 
    Do not add this key to GitHub. GitHub's GPG settings are a different list.
 
-4. Tag once. Pushing the tag starts `release.yml`. With the Actions secrets
-   set (last section), that run builds the draft and you skip
-   `make release-local`. Without them the run fails at its first step, and you
-   build the draft locally:
+4. Tag once, then build the draft locally:
 
    ```sh
-   git tag v0.1.0 && git push origin v0.1.0
+   git tag -s v0.1.0 -m v0.1.0 && git push origin v0.1.0
    GPG_FINGERPRINT=<long key id from step 2> make release-local
    ```
 
@@ -192,7 +187,9 @@ Before the first tag:
    Provider, and pick this repository. The registry asks to authorize its
    GitHub OAuth app the first time, then reads the published release.
 
-For the Actions path, add the Actions secrets `GPG_PRIVATE_KEY` (the output of
+Only if the release ever moves to Actions: set the repository variable
+`RELEASE_FROM_ACTIONS` to `enabled` and add the Actions secrets
+`GPG_PRIVATE_KEY` (the output of
 `gpg --armor --export-secret-keys aaryn.alexander@gmail.com`) and `PASSPHRASE`
 before pushing the tag. Never commit the private key or paste it into chat.
 

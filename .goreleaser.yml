@@ -1,9 +1,9 @@
 # Release build in the layout the Terraform Registry expects.
 # Namespace: registry.terraform.io/aabiro/xcelsior.
-# .github/workflows/release.yml runs this on a v* tag. draft stays true so the
+# `make release-local` runs this (release.yml only with RELEASE_FROM_ACTIONS). draft stays true so the
 # registry does not ingest the release until the maintainer publishes it, and
 # only after an RSA public key is registered for namespace aabiro.
-# GPG_FINGERPRINT comes from the workflow's imported key. See README.
+# GPG_FINGERPRINT is the registered RSA key's fingerprint. See README.
 version: 2
 before:
   hooks:

@@ -14,11 +14,13 @@ permissions:
 
 jobs:
   goreleaser:
-    # Runs while the repository variable HOSTED_ACTIONS is "enabled" (set
-    # 2026-12-01, when the account's Actions billing was restored). Unset it to
-    # build every release with `make release-local` instead. Either path builds
-    # the same draft; use one per version, never both. See README.md, "Releasing".
-    if: vars.HOSTED_ACTIONS == 'enabled'
+    # Off by default. Releases are built with `make release-local`, so the
+    # signing key never leaves the maintainer's machine. This job runs only when
+    # the repository variable RELEASE_FROM_ACTIONS is "enabled" as well as
+    # HOSTED_ACTIONS, and then it needs the GPG_PRIVATE_KEY and PASSPHRASE
+    # secrets. Either path builds the same draft; use one per version, never
+    # both. See README.md, "Releasing".
+    if: vars.HOSTED_ACTIONS == 'enabled' && vars.RELEASE_FROM_ACTIONS == 'enabled'
     runs-on: ubuntu-latest
     steps:
       # Without the signing key there is nothing this job can build, and a run

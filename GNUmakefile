@@ -21,9 +21,9 @@ testacc:
 docs:
 	go generate ./...
 
-# The local release path. .github/workflows/release.yml builds the same draft
-# on a v* tag when its GPG secrets are set; use one path per version, never
-# both. GoReleaser is pinned; see README.md, "Releasing".
+# The release path. .github/workflows/release.yml can build the same draft
+# only when RELEASE_FROM_ACTIONS is enabled (it is not); use one path per
+# version, never both. GoReleaser is pinned; see README.md, "Releasing".
 GORELEASER = go run github.com/goreleaser/goreleaser/v2@v2.20.0
 
 release-check:
