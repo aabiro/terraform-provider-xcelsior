@@ -21,8 +21,9 @@ testacc:
 docs:
 	go generate ./...
 
-# Releases are built here: hosted GitHub Actions does not run on this account.
-# GoReleaser is pinned; see README.md, "Releasing".
+# The local release path. .github/workflows/release.yml builds the same draft
+# on a v* tag when its GPG secrets are set; use one path per version, never
+# both. GoReleaser is pinned; see README.md, "Releasing".
 GORELEASER = go run github.com/goreleaser/goreleaser/v2@v2.20.0
 
 release-check:

@@ -14,12 +14,27 @@ permissions:
 
 jobs:
   goreleaser:
-    # Hosted Actions does not run on this account; `make release-local` builds
-    # the same draft. Set the repository variable HOSTED_ACTIONS to "enabled"
-    # to let this job run instead.
+    # Runs while the repository variable HOSTED_ACTIONS is "enabled" (set
+    # 2026-12-01, when the account's Actions billing was restored). Unset it to
+    # build every release with `make release-local` instead. Either path builds
+    # the same draft; use one per version, never both. See README.md, "Releasing".
     if: vars.HOSTED_ACTIONS == 'enabled'
     runs-on: ubuntu-latest
     steps:
+      # Without the signing key there is nothing this job can build, and a run
+      # that skipped the build would look like one that did it.
+      - name: The signing key secrets are set
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          PASSPHRASE: ${{ secrets.PASSPHRASE }}
+        run: |
+          missing=""
+          [ -n "$GPG_PRIVATE_KEY" ] || missing="$missing GPG_PRIVATE_KEY"
+          [ -n "$PASSPHRASE" ] || missing="$missing PASSPHRASE"
+          if [ -n "$missing" ]; then
+            echo "::error::missing Actions secrets:$missing. Add them (README.md, \"Releasing\"), or build this tag's draft with 'make release-local'."
+            exit 1
+          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0

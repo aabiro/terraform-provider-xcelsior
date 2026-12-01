@@ -1,0 +1,66 @@
+# Every push to main and every pull request: gofmt, go vet, build, the unit and
+# provider tests, and a check that docs/ matches the schema and examples.
+#
+# The provider tests drive a real Terraform CLI against an in-memory fake of the
+# API (internal/provider/fakeapi_test.go) and skip when no CLI is on PATH, so
+# this job installs a pinned one and fails if any test other than an acceptance
+# test skips: a skipped provider test is not a passing one.
+#
+# Acceptance tests (TestAcc*, TF_ACC=1) create billed resources on a real API
+# and never run here; see README.md, "Acceptance tests".
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+          cache: true
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.2
+          # The wrapper rewrites stdout, which the test framework parses.
+          terraform_wrapper: false
+      - name: gofmt and go vet
+        run: make lint
+      - name: Build
+        run: make build
+      - name: Unit and provider tests
+        run: |
+          set -o pipefail
+          go test ./... -count=1 -timeout 10m -v | tee "$RUNNER_TEMP/go-test.log"
+          skipped="$(grep -E '^\s*--- SKIP: ' "$RUNNER_TEMP/go-test.log" | grep -v -- '--- SKIP: TestAcc' || true)"
+          if [ -n "$skipped" ]; then
+            echo "$skipped"
+            echo "::error::tests other than acceptance tests skipped; is Terraform on PATH?"
+            exit 1
+          fi
+          echo "passed: $(grep -cE '^\s*--- PASS: ' "$RUNNER_TEMP/go-test.log")"
+      - name: docs/ matches the schema and examples
+        run: |
+          go generate ./...
+          if [ -n "$(git status --porcelain -- docs/)" ]; then
+            git status --short -- docs/
+            git diff -- docs/
+            echo "::error::docs/ is stale: run 'make docs' and commit the result"
+            exit 1
+          fi

@@ -65,7 +65,12 @@ make docs             # regenerate docs/ with tfplugindocs
 ```
 
 `make test` finds Terraform on `PATH`; set `TF_ACC_TERRAFORM_PATH` to use a
-particular binary.
+particular binary. Without one, the provider tests skip rather than fail.
+
+CI (`.github/workflows/ci.yml`) runs on every push to main and every pull
+request: `make lint`, `make build`, the tests with Terraform 1.17.2 on `PATH`,
+and a check that `docs/` matches `make docs`. It fails if any test other than an
+acceptance test skips.
 
 The API client is in `internal/client`, the resources and data sources in
 `internal/provider`. The fake API the provider tests run against is
@@ -123,11 +128,15 @@ named `terraform-provider-xcelsior`.
 draft. The Terraform Registry ignores drafts. No registry version exists until
 that draft is published, and a published version cannot be replaced.
 
-Hosted GitHub Actions does not run on this account, so the release is built on
-the maintainer's machine with `make release-local`.
-`.github/workflows/release.yml` does the same job on a `v*` tag, but only
-while the repository variable `HOSTED_ACTIONS` is `enabled`. Use one path per
-version, never both.
+Two paths build the same draft. Use one per version, never both:
+
+- **Actions:** pushing a `v*` tag starts `.github/workflows/release.yml`, which
+  runs while the repository variable `HOSTED_ACTIONS` is `enabled` (it is,
+  since 2026-12-01). It needs the Actions secrets `GPG_PRIVATE_KEY` and
+  `PASSPHRASE`; without them it stops at its first step and says so.
+- **Local:** `make release-local` builds the draft on the maintainer's machine
+  with the local gpg key and your `gh` token. Use it when the secrets are not
+  set, or unset `HOSTED_ACTIONS` to make it the only path.
 
 Before the first tag:
 
@@ -158,7 +167,10 @@ Before the first tag:
 
    Do not add this key to GitHub. GitHub's GPG settings are a different list.
 
-4. Tag once and build the draft release locally:
+4. Tag once. Pushing the tag starts `release.yml`. With the Actions secrets
+   set (last section), that run builds the draft and you skip
+   `make release-local`. Without them the run fails at its first step, and you
+   build the draft locally:
 
    ```sh
    git tag v0.1.0 && git push origin v0.1.0
@@ -180,11 +192,9 @@ Before the first tag:
    Provider, and pick this repository. The registry asks to authorize its
    GitHub OAuth app the first time, then reads the published release.
 
-If hosted Actions is enabled again, the workflow can build the draft instead:
-add the Actions secrets `GPG_PRIVATE_KEY` (the output of
-`gpg --armor --export-secret-keys aaryn.alexander@gmail.com`) and
-`PASSPHRASE`, set `HOSTED_ACTIONS` to `enabled`, and push the tag. Never commit
-the private key or paste it into chat.
+For the Actions path, add the Actions secrets `GPG_PRIVATE_KEY` (the output of
+`gpg --armor --export-secret-keys aaryn.alexander@gmail.com`) and `PASSPHRASE`
+before pushing the tag. Never commit the private key or paste it into chat.
 
 ## License
 
