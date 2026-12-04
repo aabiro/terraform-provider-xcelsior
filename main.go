@@ -7,7 +7,7 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/providerserver"
 
-	"github.com/aabiro/terraform-provider-xcelsior/internal/provider"
+	"github.com/xcelsior-gpu/terraform-provider-xcelsior/internal/provider"
 )
 
 // Generate the registry docs from the provider schema and examples/.
@@ -22,7 +22,7 @@ func main() {
 	flag.Parse()
 
 	err := providerserver.Serve(context.Background(), provider.New(version), providerserver.ServeOpts{
-		Address: "registry.terraform.io/aabiro/xcelsior",
+		Address: "registry.terraform.io/xcelsior-gpu/xcelsior",
 		Debug:   debug,
 	})
 	if err != nil {

@@ -1,7 +1,7 @@
 # Terraform Provider release workflow.
 # A v* tag builds a draft GitHub release. The Terraform Registry does not
 # ingest a draft. Publish that draft only after the RSA public key is on the
-# registry for namespace aabiro. Do not push a second tag for the same version.
+# registry for namespace xcelsior-gpu. Do not push a second tag for the same version.
 name: Release
 
 on:

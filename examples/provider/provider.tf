@@ -1,7 +1,7 @@
 terraform {
   required_providers {
     xcelsior = {
-      source = "aabiro/xcelsior"
+      source = "xcelsior-gpu/xcelsior"
     }
   }
 }

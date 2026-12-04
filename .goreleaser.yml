@@ -1,8 +1,8 @@
 # Release build in the layout the Terraform Registry expects.
-# Namespace: registry.terraform.io/aabiro/xcelsior.
+# Namespace: registry.terraform.io/xcelsior-gpu/xcelsior.
 # `make release-local` runs this (release.yml only with RELEASE_FROM_ACTIONS). draft stays true so the
 # registry does not ingest the release until the maintainer publishes it, and
-# only after an RSA public key is registered for namespace aabiro.
+# only after an RSA public key is registered for namespace xcelsior-gpu.
 # GPG_FINGERPRINT is the registered RSA key's fingerprint. See README.
 version: 2
 before:

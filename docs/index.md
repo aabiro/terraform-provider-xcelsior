@@ -13,7 +13,7 @@ serverless inference endpoints, and create them with `terraform apply`.
 terraform {
   required_providers {
     xcelsior = {
-      source = "aabiro/xcelsior"
+      source = "xcelsior-gpu/xcelsior"
     }
   }
 }

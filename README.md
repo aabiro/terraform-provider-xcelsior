@@ -43,7 +43,7 @@ Then point Terraform at it with a `dev_overrides` block in `~/.terraformrc`:
 ```hcl
 provider_installation {
   dev_overrides {
-    "registry.terraform.io/aabiro/xcelsior" = "/home/you/go/bin"
+    "registry.terraform.io/xcelsior-gpu/xcelsior" = "/home/you/go/bin"
   }
   direct {}
 }
@@ -119,8 +119,8 @@ TF_ACC=1 XCELSIOR_ACC_ENDPOINT=http://127.0.0.1:9500 \
 
 ## Releasing
 
-The registry address is `registry.terraform.io/aabiro/xcelsior`. The public
-repository is `github.com/aabiro/terraform-provider-xcelsior`. It cannot live
+The registry address is `registry.terraform.io/xcelsior-gpu/xcelsior`. The public
+repository is `github.com/xcelsior-gpu/terraform-provider-xcelsior`. It cannot live
 inside the Xcelsior monorepo: the registry only detects a public repository
 named `terraform-provider-xcelsior`.
 
@@ -156,8 +156,8 @@ Before the first tag:
    ```
 
 3. Export the public key only, and add it at
-   [registry.terraform.io](https://registry.terraform.io) under User Settings,
-   Signing Keys, for namespace `aabiro`:
+   <https://registry.terraform.io/settings/gpg-keys> (the registry's own
+   settings, not HCP Terraform's) for namespace `xcelsior-gpu`:
 
    ```sh
    gpg --armor --export aaryn.alexander@gmail.com

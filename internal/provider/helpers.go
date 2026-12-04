@@ -9,7 +9,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
-	"github.com/aabiro/terraform-provider-xcelsior/internal/client"
+	"github.com/xcelsior-gpu/terraform-provider-xcelsior/internal/client"
 )
 
 func strOrNull(p *string) types.String {

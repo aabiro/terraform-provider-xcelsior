@@ -35,7 +35,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 
-	"github.com/aabiro/terraform-provider-xcelsior/internal/client"
+	"github.com/xcelsior-gpu/terraform-provider-xcelsior/internal/client"
 )
 
 var testHostLabels = map[string]bool{

@@ -16,7 +16,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 
-	"github.com/aabiro/terraform-provider-xcelsior/internal/client"
+	"github.com/xcelsior-gpu/terraform-provider-xcelsior/internal/client"
 )
 
 // Environment variables the provider block falls back to.

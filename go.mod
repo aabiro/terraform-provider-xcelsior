@@ -1,4 +1,4 @@
-module github.com/aabiro/terraform-provider-xcelsior
+module github.com/xcelsior-gpu/terraform-provider-xcelsior
 
 go 1.26.8
 
